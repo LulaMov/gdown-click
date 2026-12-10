@@ -1,0 +1,32 @@
+{
+  "extDesc": {
+    "message": "gdown-click: manda um link do Drive e os cookies da sessão para a janela do gdown-click (canal opcional para pastas privadas)."
+  },
+  "actionTitle": {
+    "message": "Baixar com gdown"
+  },
+  "contextMenu": {
+    "message": "Baixar com gdown"
+  },
+  "openDriveLink": {
+    "message": "Abra um link do Google Drive (ou clique com o botão direito em um link)."
+  },
+  "nativeHostError": {
+    "message": "Erro no host nativo: $ERROR$ — rode ./install.sh e recarregue a extensão.",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "noCookies": {
+    "message": "Nenhum cookie de sessão do Google — entre na sua conta Google neste navegador primeiro."
+  },
+  "failed": {
+    "message": "Falhou: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "noHostResponse": {
+    "message": "sem resposta do host"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "extDesc": {
+    "message": "gdown-click: sends a Drive link and session cookies to the gdown-click window (optional channel for private folders)."
+  },
+  "actionTitle": {
+    "message": "Download with gdown"
+  },
+  "contextMenu": {
+    "message": "Download with gdown"
+  },
+  "openDriveLink": {
+    "message": "Open a Google Drive link (or right-click a link)."
+  },
+  "nativeHostError": {
+    "message": "Native host error: $ERROR$ — run ./install.sh and reload the extension.",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "noCookies": {
+    "message": "No Google session cookies found — sign in to Google in this browser first."
+  },
+  "failed": {
+    "message": "Failed: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "noHostResponse": {
+    "message": "no response from the host"
+  }
+}
