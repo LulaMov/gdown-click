@@ -12,14 +12,24 @@ if [ "$(uname -s)" != "Linux" ]; then
   exit 1
 fi
 
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 export PATH="$HOME/.cargo/bin:$PATH"
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLES="${BUNDLES:-deb}"
 
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "erro: 'cargo' não encontrado. Instale o Rust (https://rustup.rs) ou rode ./install-ubuntu.sh." >&2
+  exit 1
+fi
+if ! command -v npm >/dev/null 2>&1; then
+  echo "erro: 'npm' não encontrado. Instale o Node.js 18+ ou rode ./install-ubuntu.sh." >&2
+  exit 1
+fi
+
 cd "$BASE"
 
-if [ ! -d "$BASE/node_modules" ]; then
-  echo "→ instalando dependências frontend (npm install)"
+if [ ! -d "$BASE/node_modules" ] || ! ls "$BASE/node_modules/@rollup/rollup-linux-"* >/dev/null 2>&1; then
+  echo "→ instalando dependências frontend para Linux (npm install)"
   npm install
 fi
 

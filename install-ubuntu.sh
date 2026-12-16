@@ -38,6 +38,7 @@ if command -v apt-get >/dev/null 2>&1; then
   sudo apt-get update -qq
   sudo apt-get install -y \
     build-essential \
+    ca-certificates \
     curl \
     file \
     libayatana-appindicator3-dev \
@@ -49,6 +50,25 @@ if command -v apt-get >/dev/null 2>&1; then
     patchelf \
     pkg-config \
     python3
+fi
+
+# 1b. Rust (rustup) se não estiver instalado
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "→ instalando Rust (rustup)"
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  . "$HOME/.cargo/env"
+fi
+
+# 1c. Node.js 18+ e npm (Vite 6 requer Node >= 18)
+NODE_MAJOR=0
+if command -v node >/dev/null 2>&1; then
+  NODE_MAJOR="$(node -v | sed 's/^v\([0-9]*\).*/\1/')"
+fi
+if [ "${NODE_MAJOR:-0}" -lt 18 ] || ! command -v npm >/dev/null 2>&1; then
+  echo "→ instalando Node.js 22 LTS (via NodeSource)"
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+  sudo apt-get install -y nodejs
 fi
 
 # 2. Compila e instala o .deb
