@@ -292,15 +292,39 @@ fn host_dirs() -> Vec<(&'static str, PathBuf)> {
     let Some(home) = dirs::home_dir() else {
         return Vec::new();
     };
-    let support = home.join("Library/Application Support");
-    vec![
-        (
-            "Brave",
-            support.join("BraveSoftware/Brave-Browser/NativeMessagingHosts"),
-        ),
-        ("Google Chrome", support.join("Google/Chrome/NativeMessagingHosts")),
-        ("Chromium", support.join("Chromium/NativeMessagingHosts")),
-    ]
+    #[cfg(target_os = "macos")]
+    {
+        let support = home.join("Library/Application Support");
+        vec![
+            (
+                "Brave",
+                support.join("BraveSoftware/Brave-Browser/NativeMessagingHosts"),
+            ),
+            ("Google Chrome", support.join("Google/Chrome/NativeMessagingHosts")),
+            ("Chromium", support.join("Chromium/NativeMessagingHosts")),
+        ]
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let config = dirs::config_dir().unwrap_or_else(|| home.join(".config"));
+        vec![
+            (
+                "Brave",
+                config.join("BraveSoftware/Brave-Browser/NativeMessagingHosts"),
+            ),
+            ("Google Chrome", config.join("google-chrome/NativeMessagingHosts")),
+            ("Chromium", config.join("chromium/NativeMessagingHosts")),
+            (
+                "Chromium (Snap)",
+                home.join("snap/chromium/common/chromium/NativeMessagingHosts"),
+            ),
+        ]
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    {
+        let _ = home;
+        Vec::new()
+    }
 }
 
 /// Registra o host em cada navegador instalado. Falhas viram aviso, não erro.
@@ -338,9 +362,16 @@ where
                 log(Phase::Registering, &format!("host registrado em {label}"));
                 written.push(manifest.to_string_lossy().into_owned());
             }
-            Err(err) => warnings.push(format!(
-                "{label}: não consegui escrever {manifest:?} ({err}); conceda Acesso Total ao Disco em Ajustes → Permissões"
-            )),
+            Err(err) => {
+                #[cfg(target_os = "macos")]
+                warnings.push(format!(
+                    "{label}: não consegui escrever {manifest:?} ({err}); conceda Acesso Total ao Disco em Ajustes → Permissões"
+                ));
+                #[cfg(not(target_os = "macos"))]
+                warnings.push(format!(
+                    "{label}: não consegui escrever {manifest:?} ({err})"
+                ));
+            }
         }
     }
     (written, warnings)

@@ -52,12 +52,15 @@ export function Sidebar({
     },
   ];
 
+  const isMac =
+    typeof navigator !== "undefined" && navigator.userAgent.includes("Mac");
+
   return (
     <aside className="w-[216px] shrink-0 flex flex-col border-r border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02]">
       {/* Drag region clearing macOS traffic lights */}
       <div
         data-tauri-drag-region
-        className="h-[52px] shrink-0 flex items-end px-4 pb-2"
+        className={`${isMac ? "h-[52px]" : "h-10"} shrink-0 flex items-end px-4 pb-2`}
       >
         <span
           data-tauri-drag-region

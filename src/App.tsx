@@ -273,8 +273,15 @@ export default function App() {
   const activePending = snapshot?.pending[0];
   const logJob = logJobId ? jobs.find((j) => j.id === logJobId) ?? null : null;
 
+  const isMac =
+    typeof navigator !== "undefined" && navigator.userAgent.includes("Mac");
+
   return (
-    <div className="h-screen w-screen flex overflow-hidden text-neutral-900 dark:text-neutral-100">
+    <div
+      className={`h-screen w-screen flex overflow-hidden text-neutral-900 dark:text-neutral-100 ${
+        isMac ? "" : "bg-[#f5f5f7] dark:bg-[#252527]"
+      }`}
+    >
       <Sidebar
         filter={filter}
         onSelectFilter={setFilter}

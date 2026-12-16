@@ -202,11 +202,35 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 
-    app.run(|app_handle, event| {
-        if let RunEvent::Exit = event {
+    app.run(|app_handle, event| match event {
+        RunEvent::WindowEvent {
+            label,
+            event: tauri::WindowEvent::CloseRequested { api, .. },
+            ..
+        } if label == "main" => {
+            let keep_in_tray = app_handle
+                .try_state::<AppState>()
+                .map(|st| {
+                    st.mgr.snapshot().jobs.iter().any(|v| {
+                        matches!(
+                            v.job.status,
+                            JobStatus::Running | JobStatus::Paused | JobStatus::Waiting
+                        )
+                    })
+                })
+                .unwrap_or(false);
+            if keep_in_tray {
+                api.prevent_close();
+                if let Some(win) = app_handle.get_webview_window("main") {
+                    let _ = win.hide();
+                }
+            }
+        }
+        RunEvent::Exit => {
             if let Some(state) = app_handle.try_state::<AppState>() {
                 state.mgr.shutdown();
             }
         }
+        _ => {}
     });
 }

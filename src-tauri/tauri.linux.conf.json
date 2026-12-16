@@ -1,0 +1,24 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "gdown-click",
+        "width": 1000,
+        "height": 720,
+        "minWidth": 760,
+        "minHeight": 520,
+        "titleBarStyle": "Visible",
+        "hiddenTitle": false,
+        "transparent": false
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["deb", "appimage"],
+    "linux": {
+      "deb": {
+        "depends": ["libnotify-bin", "libayatana-appindicator3-1"]
+      }
+    }
+  }
+}

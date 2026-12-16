@@ -430,7 +430,10 @@ export function SettingsModal({
                 >
                   <option value="brave">Brave</option>
                   <option value="chrome">Chrome</option>
-                  <option value="safari">Safari</option>
+                  <option value="chromium">Chromium</option>
+                  {typeof navigator !== "undefined" && navigator.userAgent.includes("Mac") && (
+                    <option value="safari">Safari</option>
+                  )}
                   <option value="firefox">Firefox</option>
                   <option value="">—</option>
                 </select>
@@ -490,19 +493,21 @@ export function SettingsModal({
 
                 {report ? (
                   <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
-                    <div className="px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="text-[12px] text-neutral-800 dark:text-neutral-200">
-                        {t.permissions.fullDiskAccess}
-                      </span>
-                      <span
-                        className={`text-[11px] font-medium ${statusTone(
-                          report.full_disk_access === "granted",
-                          report.full_disk_access === "denied"
-                        )}`}
-                      >
-                        {fdaLabel(report.full_disk_access, t)}
-                      </span>
-                    </div>
+                    {report.platform === "macos" && (
+                      <div className="px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="text-[12px] text-neutral-800 dark:text-neutral-200">
+                          {t.permissions.fullDiskAccess}
+                        </span>
+                        <span
+                          className={`text-[11px] font-medium ${statusTone(
+                            report.full_disk_access === "granted",
+                            report.full_disk_access === "denied"
+                          )}`}
+                        >
+                          {fdaLabel(report.full_disk_access, t)}
+                        </span>
+                      </div>
+                    )}
 
                     {report.browsers
                       .filter(
@@ -559,28 +564,32 @@ export function SettingsModal({
                     <RefreshCw className={`w-3 h-3 ${cookieBusy ? "animate-spin" : ""}`} />
                     {cookieBusy ? t.permissions.testRunning : t.permissions.testCookies}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenPane("fda")}
-                    className={smallBtn}
-                  >
-                    {t.permissions.openFullDisk}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenPane("app_data")}
-                    className={smallBtn}
-                  >
-                    {t.permissions.openAppData}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleRevealApp()}
-                    className={smallBtn}
-                  >
-                    <FolderOpen className="w-3 h-3" />
-                    {t.permissions.revealApp}
-                  </button>
+                  {report?.platform === "macos" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenPane("fda")}
+                        className={smallBtn}
+                      >
+                        {t.permissions.openFullDisk}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenPane("app_data")}
+                        className={smallBtn}
+                      >
+                        {t.permissions.openAppData}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleRevealApp()}
+                        className={smallBtn}
+                      >
+                        <FolderOpen className="w-3 h-3" />
+                        {t.permissions.revealApp}
+                      </button>
+                    </>
+                  )}
                 </div>
                 {cookieResult && (
                   <p
@@ -640,13 +649,15 @@ export function SettingsModal({
                     )}
                     {t.permissions.sendTest}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenPane("notifications")}
-                    className={smallBtn}
-                  >
-                    {t.permissions.openNotificationSettings}
-                  </button>
+                  {report?.platform === "macos" && (
+                    <button
+                      type="button"
+                      onClick={() => void handleOpenPane("notifications")}
+                      className={smallBtn}
+                    >
+                      {t.permissions.openNotificationSettings}
+                    </button>
+                  )}
                   {permissionNote && (
                     <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
                       {permissionNote}

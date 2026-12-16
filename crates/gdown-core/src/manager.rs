@@ -1559,10 +1559,12 @@ impl JobManager {
 
         if needs_title {
             if let Some(title) = fetch_title(&url).await {
-                let mut st = self.state.lock().unwrap();
-                if let Some(job) = st.jobs.iter_mut().find(|j| j.id == job_id) {
-                    job.name = title;
-                    self.save_jobs_locked(&st);
+                {
+                    let mut st = self.state.lock().unwrap();
+                    if let Some(job) = st.jobs.iter_mut().find(|j| j.id == job_id) {
+                        job.name = title;
+                        self.save_jobs_locked(&st);
+                    }
                 }
                 self.emit_snapshot();
             }
@@ -1664,75 +1666,97 @@ impl JobManager {
             let _ = writeln!(fh, "\n--- pré-checagem: {} {}", gdown.display(), args.join(" "));
         }
 
-        let gdown_buf = gdown.to_path_buf();
-        let dest_buf = PathBuf::from(dest);
         let log_buf = PathBuf::from(log_path);
         let has_from_browser = from_browser.is_some();
 
-        let res = tokio::task::spawn_blocking(move || {
-            let output = Command::new(&gdown_buf)
-                .args(&args)
-                .current_dir(&dest_buf)
-                .output();
-            match output {
-                Ok(out) => {
-                    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
-                    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
-                    let text = format!("{stdout}{stderr}");
-                    let browser_ok = if has_from_browser {
-                        if text.contains("Failed to import cookies") {
-                            Some(false)
-                        } else if stderr.contains("Saved") && stderr.contains("cookies from") {
-                            Some(true)
-                        } else {
-                            None
+        let mut cmd = tokio::process::Command::new(gdown);
+        cmd.args(&args)
+            .current_dir(dest)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .kill_on_drop(true);
+
+        let output_res = match cmd.spawn() {
+            Ok(child) => {
+                match tokio::time::timeout(Duration::from_secs(75), child.wait_with_output()).await
+                {
+                    Ok(res) => res,
+                    Err(_) => {
+                        let msg =
+                            "pré-checagem expirou (o navegador ou o chaveiro do macOS não respondeu)"
+                                .to_string();
+                        if let Ok(mut fh) =
+                            OpenOptions::new().create(true).append(true).open(&log_buf)
+                        {
+                            let _ = writeln!(fh, "--- {msg}\n");
                         }
-                    } else {
-                        None
-                    };
-                    if let Ok(mut fh) = OpenOptions::new().create(true).append(true).open(&log_buf) {
-                        let tail: String = text
-                            .chars()
-                            .rev()
-                            .take(3000)
-                            .collect::<String>()
-                            .chars()
-                            .rev()
-                            .collect();
-                        let _ = writeln!(
-                            fh,
-                            "--- saída da pré-checagem (rc={:?}):\n{}\n",
-                            out.status.code(),
-                            tail
+                        return (
+                            Vec::new(),
+                            msg,
+                            if has_from_browser { Some(false) } else { None },
                         );
                     }
-                    let mut files = Vec::new();
-                    if let (Some(start), Some(end)) = (stdout.find('['), stdout.rfind(']')) {
-                        if end > start {
-                            if let Ok(Value::Array(items)) =
-                                serde_json::from_str::<Value>(&stdout[start..=end])
-                            {
-                                files = items
-                                    .into_iter()
-                                    .filter(|i| {
-                                        i.as_object()
-                                            .and_then(|o| o.get("path"))
-                                            .and_then(|v| v.as_str())
-                                            .map(|s| !s.is_empty())
-                                            .unwrap_or(false)
-                                    })
-                                    .collect();
-                            }
+                }
+            }
+            Err(exc) => Err(exc),
+        };
+
+        match output_res {
+            Ok(out) => {
+                let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+                let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+                let text = format!("{stdout}{stderr}");
+                let browser_ok = if has_from_browser {
+                    if text.contains("Failed to import cookies") {
+                        Some(false)
+                    } else if stderr.contains("Saved") && stderr.contains("cookies from") {
+                        Some(true)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                if let Ok(mut fh) = OpenOptions::new().create(true).append(true).open(&log_buf) {
+                    let tail: String = text
+                        .chars()
+                        .rev()
+                        .take(3000)
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    let _ = writeln!(
+                        fh,
+                        "--- saída da pré-checagem (rc={:?}):\n{}\n",
+                        out.status.code(),
+                        tail
+                    );
+                }
+                let mut files = Vec::new();
+                if let (Some(start), Some(end)) = (stdout.find('['), stdout.rfind(']')) {
+                    if end > start {
+                        if let Ok(Value::Array(items)) =
+                            serde_json::from_str::<Value>(&stdout[start..=end])
+                        {
+                            files = items
+                                .into_iter()
+                                .filter(|i| {
+                                    i.as_object()
+                                        .and_then(|o| o.get("path"))
+                                        .and_then(|v| v.as_str())
+                                        .map(|s| !s.is_empty())
+                                        .unwrap_or(false)
+                                })
+                                .collect();
                         }
                     }
-                    (files, text, browser_ok)
                 }
-                Err(exc) => (Vec::new(), format!("pré-checagem falhou: {exc}"), None),
+                (files, text, browser_ok)
             }
-        })
-        .await;
-
-        res.unwrap_or_else(|e| (Vec::new(), format!("pré-checagem falhou: {e}"), None))
+            Err(exc) => (Vec::new(), format!("pré-checagem falhou: {exc}"), None),
+        }
     }
 
     async fn pump_log(

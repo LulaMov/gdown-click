@@ -1,4 +1,4 @@
-use gdown_core::{AppPaths, ConfigPatch, JobAction, JobManager, JobStatus, NewJobRequest};
+use gdown_core::{AppPaths, ConfigPatch, DriveKind, JobAction, JobManager, JobStatus, NewJobRequest};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -343,4 +343,65 @@ async fn test_orphan_process_adoption() {
 
     assert!(dest.join("Pasta de Teste").join("img_0002.CR2").is_file());
     mgr2.shutdown();
+}
+
+#[tokio::test]
+async fn test_manual_job_title_fetch_with_subscriber_does_not_deadlock() {
+    use tokio::io::AsyncWriteExt;
+    use tokio::net::TcpListener;
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = tokio::spawn(async move {
+        if let Ok((mut sock, _)) = listener.accept().await {
+            let body = "<html><head><title>Meu Drive Teste - Google Drive</title></head><body></body></html>";
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = sock.write_all(resp.as_bytes()).await;
+        }
+    });
+
+    let tmp = TempDir::new().unwrap();
+    let home = tmp.path().join("home");
+    let dest = tmp.path().join("dest");
+    let wrapper = make_fake_gdown_wrapper(tmp.path(), "0.01");
+
+    let paths = AppPaths::from_dir(home);
+    let mgr = JobManager::new(paths, Some(wrapper));
+    // Subscribing ensures emit_snapshot() actually invokes snapshot() -> gdown_command().
+    let _rx = mgr.subscribe();
+
+    let (job, _) = mgr
+        .new_job(NewJobRequest {
+            url: format!("http://127.0.0.1:{port}/drive/folders/TITLETEST1234567890"),
+            dest: Some(dest.to_string_lossy().into_owned()),
+            title: None,
+            cookies: None,
+            mode: Some(DriveKind::Folder),
+            use_shared_cookies: false,
+            cookies_from_browser: Some("brave".to_string()),
+        })
+        .unwrap();
+    let job_id = job.id.clone();
+
+    wait_until(Duration::from_secs(10), || {
+        mgr.snapshot()
+            .jobs
+            .iter()
+            .find(|j| j.job.id == job_id)
+            .map(|j| j.job.status == JobStatus::Done)
+            .unwrap_or(false)
+    })
+    .await;
+
+    let snap = mgr.snapshot();
+    let done = snap.jobs.iter().find(|j| j.job.id == job_id).unwrap();
+    assert_eq!(done.job.name, "Meu Drive Teste");
+    assert_eq!(done.job.status, JobStatus::Done);
+
+    let _ = server.await;
+    mgr.shutdown();
 }

@@ -124,6 +124,13 @@ export async function readClipboardText(): Promise<string> {
   try {
     return (await readText()) ?? "";
   } catch {
+    if (navigator.clipboard?.readText) {
+      try {
+        return (await navigator.clipboard.readText()) ?? "";
+      } catch {
+        return "";
+      }
+    }
     return "";
   }
 }

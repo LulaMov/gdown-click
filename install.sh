@@ -26,7 +26,7 @@ CHROME_NMH="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts
 CONFIG_DIR="$HOME/.config/gdown-click"
 CONFIG="$CONFIG_DIR/config.json"
 VENV="$HOME/.local/share/gdown-click/venv"
-APP="${APP_DIR:-$HOME/Applications/gdown-click.app}"
+APP="${APP_DIR:-/Applications/gdown-click.app}"
 HOST_BIN="$APP/Contents/MacOS/gdown-click-host"
 
 chmod +x "$BASE/install.sh" "$BASE/scripts/build-app.sh" "$BASE/scripts/build-dmg.sh" "$BASE/scripts/build-extension.sh"
@@ -64,6 +64,16 @@ if [ -L "$HOME/bin/gdown-click" ]; then
 fi
 
 # 3. compila e instala o app Tauri + host Rust
+if [ -e "$APP" ]; then
+  read -r -p "Já existe um app em $APP. Substituir? [s/N] " reply
+  case "$reply" in
+    [sSyY]|[sS][iI][mM]|[yY][eE][sS]) ;;
+    *)
+      echo "Instalação cancelada."
+      exit 0
+      ;;
+  esac
+fi
 APP_DIR="$APP" "$BASE/scripts/build-app.sh"
 
 # 4. registra o Native Messaging Host (Brave + Chrome) apontando para o binário Rust dentro do .app

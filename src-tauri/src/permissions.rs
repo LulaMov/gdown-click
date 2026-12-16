@@ -89,31 +89,53 @@ fn home() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| "/".into())
 }
 
-/// Browsers offered in "Use cookies from", with the folder macOS may refuse to open.
+/// Browsers offered in "Use cookies from", with the folder where profile/cookies live.
 pub fn browser_paths() -> Vec<(&'static str, &'static str, PathBuf)> {
     let home = home();
-    vec![
-        (
-            "brave",
-            "Brave",
-            home.join("Library/Application Support/BraveSoftware/Brave-Browser"),
-        ),
-        (
-            "chrome",
-            "Google Chrome",
-            home.join("Library/Application Support/Google/Chrome"),
-        ),
-        (
-            "firefox",
-            "Firefox",
-            home.join("Library/Application Support/Firefox"),
-        ),
-        (
-            "safari",
-            "Safari",
-            home.join("Library/Containers/com.apple.Safari/Data/Library/Cookies"),
-        ),
-    ]
+    #[cfg(target_os = "macos")]
+    {
+        vec![
+            (
+                "brave",
+                "Brave",
+                home.join("Library/Application Support/BraveSoftware/Brave-Browser"),
+            ),
+            (
+                "chrome",
+                "Google Chrome",
+                home.join("Library/Application Support/Google/Chrome"),
+            ),
+            (
+                "firefox",
+                "Firefox",
+                home.join("Library/Application Support/Firefox"),
+            ),
+            (
+                "safari",
+                "Safari",
+                home.join("Library/Containers/com.apple.Safari/Data/Library/Cookies"),
+            ),
+        ]
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let config = dirs::config_dir().unwrap_or_else(|| home.join(".config"));
+        vec![
+            (
+                "brave",
+                "Brave",
+                config.join("BraveSoftware/Brave-Browser"),
+            ),
+            ("chrome", "Google Chrome", config.join("google-chrome")),
+            ("chromium", "Chromium", config.join("chromium")),
+            ("firefox", "Firefox", home.join(".mozilla/firefox")),
+        ]
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    {
+        let _ = home;
+        Vec::new()
+    }
 }
 
 /// Newest `Cookies` SQLite file directly inside `root` or one level below (per profile).

@@ -21,14 +21,22 @@ pub enum NotifyStatus {
     Unsupported,
 }
 
-/// True when the running executable lives in `Something.app/Contents/MacOS/`.
+/// True when the running executable lives in `Something.app/Contents/MacOS/` (macOS),
+/// or always true on Linux where `notify-send` does not require an app bundle.
 pub fn is_bundled() -> bool {
-    std::env::current_exe()
-        .map(|p| {
-            let s = p.to_string_lossy();
-            s.contains(".app/Contents/MacOS/")
-        })
-        .unwrap_or(false)
+    #[cfg(target_os = "macos")]
+    {
+        std::env::current_exe()
+            .map(|p| {
+                let s = p.to_string_lossy();
+                s.contains(".app/Contents/MacOS/")
+            })
+            .unwrap_or(false)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        true
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -180,7 +188,45 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
+mod imp {
+    use super::NotifyStatus;
+    use std::process::{Command, Stdio};
+
+    fn has_notify_send() -> bool {
+        Command::new("which")
+            .arg("notify-send")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false)
+    }
+
+    pub async fn status() -> NotifyStatus {
+        if has_notify_send() {
+            NotifyStatus::Granted
+        } else {
+            NotifyStatus::Unsupported
+        }
+    }
+
+    pub async fn request() -> NotifyStatus {
+        status().await
+    }
+
+    pub fn send(title: &str, body: &str) {
+        let _ = Command::new("notify-send")
+            .args(["--app-name=gdown-click", title, body])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 mod imp {
     use super::NotifyStatus;
 
