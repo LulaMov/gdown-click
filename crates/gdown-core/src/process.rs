@@ -11,6 +11,7 @@ pub fn spawn_gdown_detached(
     args: &[String],
     cwd: &Path,
     log_path: &Path,
+    pyshim_dir: Option<&Path>,
 ) -> io::Result<Child> {
     if let Some(parent) = log_path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -25,6 +26,10 @@ pub fn spawn_gdown_detached(
         .stdin(Stdio::null())
         .stdout(Stdio::from(log_out))
         .stderr(Stdio::from(log_err));
+
+    if let Some(shim) = pyshim_dir {
+        command.env("PYTHONPATH", crate::pyshim::prepend_pythonpath(shim));
+    }
 
     #[cfg(unix)]
     {

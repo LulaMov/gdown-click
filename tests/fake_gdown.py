@@ -32,6 +32,14 @@ def main():
         print("gdown %s" % VERSION)
         return 0
     empty_listing = any("EMPTYFOLDER" in a for a in args)
+    forbidden_folder = any("FORBIDDEN403" in a for a in args)
+    if forbidden_folder:
+        out(
+            "Failed to retrieve folder contents for folder ID: FORBIDDEN403 "
+            "(status code 403). You may need to change the permission to "
+            "'Anyone with the link', or have had many accesses."
+        )
+        return 1
     if os.environ.get("FAKE_COOKIE_FAIL") == "1" and "--cookies-from-browser" in args:
         # simula o macOS bloqueando a pasta do navegador (sem Acesso Total ao Disco)
         browser = args[args.index("--cookies-from-browser") + 1]

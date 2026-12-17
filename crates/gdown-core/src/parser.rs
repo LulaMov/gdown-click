@@ -283,8 +283,27 @@ pub fn handle_line(job: &mut Job, line: &str) {
         return;
     }
 
-    if low.starts_with("failed to download ") {
-        job.error_now = Some(line.chars().take(400).collect());
+    if low.starts_with("failed to download ")
+        || low.starts_with("failed to retrieve folder contents")
+        || low.starts_with("failed to parse folder contents")
+        || low.starts_with("failed to retrieve file url")
+        || low.starts_with("cannot retrieve the public link")
+        || low.starts_with("access denied with the following error")
+        || low.starts_with("timed out:")
+        || low.starts_with("no google cookies found in ")
+    {
+        let snippet: String = line.chars().take(400).collect();
+        if low.starts_with("cannot retrieve the public link")
+            && job
+                .error_now
+                .as_deref()
+                .map(|p| p.to_lowercase().starts_with("failed to retrieve file url"))
+                .unwrap_or(false)
+        {
+            job.error_now = Some(format!("Failed to retrieve file url: {snippet}"));
+        } else {
+            job.error_now = Some(snippet);
+        }
         return;
     }
 
@@ -529,5 +548,25 @@ mod tests {
         assert_eq!(job.file_downloaded_bytes, Some(524_000));
         assert_eq!(job.file_total_bytes, Some(3_420_000_000));
         assert_eq!(job.speed.as_deref(), Some("2.36MB/s"));
+    }
+
+    #[test]
+    fn captures_folder_retrieval_403_and_file_url_errors() {
+        let mut job = sample_job();
+        handle_line(
+            &mut job,
+            "Failed to retrieve folder contents for folder ID: 1SkXkoOw6b85X2oIDj_YupASAWKHbZqrV (status code 403). You may need to change the permission to 'Anyone with the link', or have had many accesses.",
+        );
+        let err = job.error_now.as_deref().unwrap_or("");
+        assert!(err.contains("Failed to retrieve folder contents"), "got: {err}");
+        assert!(err.contains("status code 403"), "got: {err}");
+
+        let mut job2 = sample_job();
+        handle_line(&mut job2, "Cannot retrieve the public link of the file.");
+        assert!(job2
+            .error_now
+            .as_deref()
+            .unwrap_or("")
+            .contains("Cannot retrieve the public link"));
     }
 }

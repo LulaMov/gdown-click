@@ -429,6 +429,7 @@ where
     }
 
     let gdown = venv_gdown(venv_dir).ok_or("gdown ausente")?;
+    crate::pyshim::install_into_venv(venv_dir);
 
     let mut hosts = Vec::new();
     if let Some(host) = host_binary {

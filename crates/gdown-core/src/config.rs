@@ -105,11 +105,7 @@ pub fn load_config(paths: &AppPaths) -> Config {
     } else {
         cfg.destination = expand_tilde(&cfg.destination);
     }
-    cfg.recent = cfg
-        .recent
-        .into_iter()
-        .map(|d| expand_tilde(&d))
-        .collect();
+    cfg.recent.clear();
     if cfg.tries == 0 {
         cfg.tries = 8;
     }
@@ -178,12 +174,17 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let paths = AppPaths::from_dir(tmp.path().to_path_buf());
         paths.ensure_dirs().unwrap();
-        fs::write(&paths.config_path, r#"{"destination": "/tmp/custom", "port": 9000}"#).unwrap();
+        fs::write(
+            &paths.config_path,
+            r#"{"destination": "/tmp/custom", "port": 9000, "recent": ["/tmp/old1", "/tmp/old2"]}"#,
+        )
+        .unwrap();
 
         let cfg = load_config(&paths);
         assert_eq!(cfg.destination, "/tmp/custom");
         assert_eq!(cfg.port, 9000);
         assert_eq!(cfg.tries, 8);
         assert!(cfg.auto_resume);
+        assert!(cfg.recent.is_empty(), "legacy recent history must be cleared");
     }
 }

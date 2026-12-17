@@ -228,6 +228,9 @@ const en: Messages = {
     "acompanhando processo que ficou rodando": "Re-adopted running process",
     "o Drive não devolveu a lista de arquivos": "Drive returned empty file list",
     "o gdown terminou sem o app acompanhar": "gdown exited while app was closed",
+    "acesso negado pelo Drive (403)": "Access denied by Drive (403)",
+    "não encontrado no Drive (404)": "Not found on Drive (404)",
+    "sem acesso aos cookies do navegador": "Browser cookies blocked by macOS",
   },
   filesCount: (done, total) =>
     total != null ? `${done}/${total} files` : `${done} files`,
@@ -455,6 +458,9 @@ const pt: Messages = {
     "acompanhando processo que ficou rodando": "Acompanhando processo em execução",
     "o Drive não devolveu a lista de arquivos": "O Drive retornou listagem vazia",
     "o gdown terminou sem o app acompanhar": "gdown encerrou com o app fechado",
+    "acesso negado pelo Drive (403)": "Acesso negado pelo Drive (403)",
+    "não encontrado no Drive (404)": "Não encontrado no Drive (404)",
+    "sem acesso aos cookies do navegador": "Sem acesso aos cookies do navegador",
   },
   filesCount: (done, total) =>
     total != null ? `${done}/${total} arquivos` : `${done} arquivos`,

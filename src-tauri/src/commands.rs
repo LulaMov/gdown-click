@@ -200,7 +200,6 @@ pub async fn pick_folder(
         Ok(p) => p.to_string_lossy().into_owned(),
         Err(e) => return Err(e.to_string()),
     };
-    state.mgr.remember_dest(&path_str);
     Ok(Some(path_str))
 }
 

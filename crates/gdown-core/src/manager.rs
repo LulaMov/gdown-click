@@ -210,6 +210,10 @@ impl JobManager {
         &self.paths
     }
 
+    fn pyshim_dir(&self) -> Option<PathBuf> {
+        crate::pyshim::ensure_pyshim(&self.paths.config_dir).ok()
+    }
+
     pub fn subscribe(&self) -> broadcast::Receiver<Snapshot> {
         self.events_tx.subscribe()
     }
@@ -500,33 +504,11 @@ impl JobManager {
                 job.created_at,
             );
             st.jobs.push(job.clone());
-            self.remember_dest_locked(&mut st.config, &dest);
             self.save_jobs_locked(&st);
         }
         self.wake.notify_waiters();
         self.emit_snapshot();
         Ok((job, false))
-    }
-
-    fn remember_dest_locked(&self, cfg: &mut Config, dest: &str) {
-        let mut recent: Vec<String> = cfg
-            .recent
-            .iter()
-            .filter(|d| d.as_str() != dest)
-            .cloned()
-            .collect();
-        recent.insert(0, dest.to_string());
-        recent.truncate(6);
-        cfg.recent = recent;
-        let _ = save_config(&self.paths, cfg);
-    }
-
-    pub fn remember_dest(&self, dest: &str) {
-        let expanded = expand_tilde(dest);
-        let mut st = self.state.lock().unwrap();
-        self.remember_dest_locked(&mut st.config, &expanded);
-        drop(st);
-        self.emit_snapshot();
     }
 
     pub fn update_config(&self, patch: ConfigPatch) -> Config {
@@ -535,10 +517,10 @@ impl JobManager {
             if let Some(d) = patch.destination {
                 let expanded = expand_tilde(&d);
                 if !expanded.is_empty() {
-                    st.config.destination = expanded.clone();
-                    self.remember_dest_locked(&mut st.config, &expanded);
+                    st.config.destination = expanded;
                 }
             }
+            st.config.recent.clear();
             if let Some(t) = patch.tries {
                 st.config.tries = t.max(1);
             }
@@ -1193,7 +1175,14 @@ impl JobManager {
                 }
             };
 
-            let child = match spawn_gdown_detached(&gdown, &args, Path::new(&dest), Path::new(&log_path)) {
+            let shim_dir = self.pyshim_dir();
+            let child = match spawn_gdown_detached(
+                &gdown,
+                &args,
+                Path::new(&dest),
+                Path::new(&log_path),
+                shim_dir.as_deref(),
+            ) {
                 Ok(c) => c,
                 Err(exc) => {
                     let mut st = self.state.lock().unwrap();
@@ -1457,6 +1446,73 @@ impl JobManager {
                 return;
             }
 
+            let is_404 = error_now
+                .as_deref()
+                .map(|e| e.contains("status code 404"))
+                .unwrap_or(false);
+            let is_initial_403 = processed == 0
+                && error_now
+                    .as_deref()
+                    .map(|e| {
+                        e.contains("status code 403")
+                            || e.contains("Cannot retrieve the public link")
+                            || e.contains("Access denied with the following error")
+                    })
+                    .unwrap_or(false);
+
+            if is_404 || is_initial_403 {
+                let detail = error_now.clone().unwrap_or_default();
+                let (phase_msg, user_msg, log_msg) = if is_404 {
+                    (
+                        "não encontrado no Drive (404)".to_string(),
+                        format!(
+                            "Pasta ou arquivo não encontrado no Google Drive (HTTP 404). \
+                             Verifique se o link está correto ou se o item foi movido para a lixeira. \
+                             Detalhe: {detail}"
+                        ),
+                        "Error: item não encontrado no Google Drive (HTTP 404)",
+                    )
+                } else if !has_ck && job_browser.trim().is_empty() {
+                    (
+                        "acesso negado pelo Drive (403)".to_string(),
+                        format!(
+                            "Acesso negado pelo Google Drive (HTTP 403). \
+                             Se o link é privado, envie pelo botão da extensão no navegador \
+                             ou marque \"Pasta privada (usar cookies)\". Detalhe: {detail}"
+                        ),
+                        "Error: acesso negado pelo Google Drive (HTTP 403 — sem cookies)",
+                    )
+                } else {
+                    (
+                        "acesso negado pelo Drive (403)".to_string(),
+                        format!(
+                            "Acesso negado pelo Google Drive (HTTP 403): nenhuma das contas Google \
+                             logadas nos cookies tem permissão para abrir este link (ou o Drive \
+                             limitou temporariamente os acessos). Confira no navegador qual conta \
+                             tem acesso e reenvie pela extensão. Detalhe: {detail}"
+                        ),
+                        "Error: acesso negado pelo Google Drive (HTTP 403)",
+                    )
+                };
+                {
+                    let mut st = self.state.lock().unwrap();
+                    let mut jname: Option<String> = None;
+                    if let Some(job) = st.jobs.iter_mut().find(|j| j.id == job_id) {
+                        job.status = JobStatus::Error;
+                        job.phase = phase_msg;
+                        job.error = Some(user_msg);
+                        job.finished_at = Some(now_secs());
+                        jname = Some(job.name.clone());
+                    }
+                    if let Some(n) = jname {
+                        st.push_log(job_id, &n, log_msg, now_secs());
+                    }
+                    self.save_jobs_locked(&st);
+                }
+                self.emit_snapshot();
+                return;
+            }
+
             // Failed attempt
             {
                 let mut st = self.state.lock().unwrap();
@@ -1676,6 +1732,9 @@ impl JobManager {
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
+        if let Some(shim) = self.pyshim_dir() {
+            cmd.env("PYTHONPATH", crate::pyshim::prepend_pythonpath(&shim));
+        }
 
         let output_res = match cmd.spawn() {
             Ok(child) => {

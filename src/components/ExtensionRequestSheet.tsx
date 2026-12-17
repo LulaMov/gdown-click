@@ -110,26 +110,6 @@ export function ExtensionRequestSheet({
                 {t.extSheet.choose}
               </button>
             </div>
-
-            {config.recent.length > 0 && (
-              <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                {config.recent.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setDest(r)}
-                    title={r}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono max-w-[210px] truncate border transition-colors ${
-                      dest === r
-                        ? "border-[#007aff] bg-[#007aff]/10 text-[#007aff]"
-                        : "border-black/10 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/5"
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 

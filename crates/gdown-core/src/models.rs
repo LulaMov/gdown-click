@@ -105,6 +105,7 @@ pub struct Config {
     pub timeout: u64,
     pub gdown_path: String,
     pub port: u16,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub recent: Vec<String>,
     pub focus_on_request: bool,
     pub auto_resume: bool,

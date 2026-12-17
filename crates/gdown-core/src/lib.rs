@@ -5,6 +5,7 @@ pub mod manager;
 pub mod models;
 pub mod parser;
 pub mod process;
+pub mod pyshim;
 pub mod url;
 
 pub use config::AppPaths;

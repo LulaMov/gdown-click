@@ -8,7 +8,9 @@ const UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/53
 
 fn multi_user_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)(drive\.google\.com)/drive/u/\d+/").unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r"(?i)((?:drive|docs)\.google\.com(?:/[^/?#]+)?)/u/(\d+)/").unwrap()
+    })
 }
 
 fn bare_id_re() -> &'static Regex {
@@ -31,17 +33,55 @@ fn drive_suffix_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"(?i)\s*-\s*Google Drive\s*$").unwrap())
 }
 
-/// Strip `/u/<n>/` from multi-user browser Drive links.
+/// Strip `/u/<n>/` from multi-user browser Drive links while preserving `authuser=<n>`.
 /// gdown only recognizes folders at `/drive/folders/<id>`; `/drive/u/5/folders/<id>`
-/// falls back to the file path and downloads folder HTML.
+/// falls back to the file path and downloads folder HTML, while dropping `5` loses
+/// which signed-in Google account has access to private folders/files.
 pub fn normalize_drive_url(url: &str) -> String {
     let trimmed = url.trim();
     if trimmed.is_empty() {
         return String::new();
     }
-    multi_user_re()
-        .replace(trimmed, "$1/drive/")
-        .into_owned()
+    let Some(caps) = multi_user_re().captures(trimmed) else {
+        return trimmed.to_string();
+    };
+    let authuser = caps.get(2).map(|m| m.as_str()).unwrap_or("");
+    let stripped = multi_user_re().replace(trimmed, "$1/").into_owned();
+    if authuser.is_empty() {
+        return stripped;
+    }
+
+    let (before_frag, frag) = match stripped.split_once('#') {
+        Some((b, f)) => (b, Some(f)),
+        None => (stripped.as_str(), None),
+    };
+    let has_authuser = before_frag
+        .split_once('?')
+        .map(|(_, q)| {
+            q.split('&').any(|kv| {
+                let k = kv.split('=').next().unwrap_or("");
+                k.eq_ignore_ascii_case("authuser")
+            })
+        })
+        .unwrap_or(false);
+
+    let mut out = before_frag.to_string();
+    if !has_authuser {
+        if out.contains('?') {
+            if !out.ends_with('?') && !out.ends_with('&') {
+                out.push('&');
+            }
+        } else {
+            out.push('?');
+        }
+        out.push_str("authuser=");
+        out.push_str(authuser);
+    }
+    if let Some(f) = frag {
+        out.push('#');
+        out.push_str(f);
+    }
+    out
 }
 
 pub fn drive_kind(url: &str) -> Option<DriveKind> {
@@ -99,7 +139,23 @@ mod tests {
     fn normalizes_multi_user_urls() {
         assert_eq!(
             normalize_drive_url("  https://drive.google.com/drive/u/5/folders/abc123?usp=sharing "),
-            "https://drive.google.com/drive/folders/abc123?usp=sharing"
+            "https://drive.google.com/drive/folders/abc123?usp=sharing&authuser=5"
+        );
+        assert_eq!(
+            normalize_drive_url("https://drive.google.com/drive/u/5/folders/abc123"),
+            "https://drive.google.com/drive/folders/abc123?authuser=5"
+        );
+        assert_eq!(
+            normalize_drive_url("https://drive.google.com/file/u/3/d/abc123/view#frag"),
+            "https://drive.google.com/file/d/abc123/view?authuser=3#frag"
+        );
+        assert_eq!(
+            normalize_drive_url("https://docs.google.com/document/u/2/d/abc123/edit"),
+            "https://docs.google.com/document/d/abc123/edit?authuser=2"
+        );
+        assert_eq!(
+            normalize_drive_url("https://drive.google.com/drive/u/5/folders/abc123?authuser=5"),
+            "https://drive.google.com/drive/folders/abc123?authuser=5"
         );
         assert_eq!(
             normalize_drive_url("https://drive.google.com/drive/folders/abc123"),

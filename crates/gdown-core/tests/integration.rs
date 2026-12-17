@@ -99,6 +99,10 @@ async fn test_folder_download_lifecycle() {
     assert_eq!(finished.job.total_bytes, Some(50_000_000));
     assert_eq!(finished.job.remaining_bytes, Some(0));
     assert!(!finished.job.total_bytes_estimated);
+    assert!(
+        snap.config.recent.is_empty(),
+        "must not record recent destination folders"
+    );
     let ulog = mgr.unified_log();
     assert!(!ulog.is_empty());
     assert!(ulog.iter().any(|l| l.job_id == job_id && l.text.contains("Download completed")));
@@ -404,4 +408,134 @@ async fn test_manual_job_title_fetch_with_subscriber_does_not_deadlock() {
 
     let _ = server.await;
     mgr.shutdown();
+}
+
+#[tokio::test]
+async fn test_folder_403_fails_fast_with_clear_error_instead_of_exit_code_1() {
+    let tmp = TempDir::new().unwrap();
+    let home = tmp.path().join("home");
+    let dest = tmp.path().join("dest");
+    let wrapper = make_fake_gdown_wrapper(tmp.path(), "0.01");
+
+    let paths = AppPaths::from_dir(home);
+    let mgr = JobManager::new(paths, Some(wrapper));
+    // Default is 8 tries x 10s: retrying a 403 would blow the 8s timeout below.
+
+    let (job, _) = mgr
+        .new_job(NewJobRequest {
+            url: "https://drive.google.com/drive/u/5/folders/FORBIDDEN4031234567890".to_string(),
+            dest: Some(dest.to_string_lossy().into_owned()),
+            title: Some("Pasta Restrita".to_string()),
+            cookies: None,
+            mode: None,
+            use_shared_cookies: false,
+            cookies_from_browser: None,
+        })
+        .unwrap();
+    let job_id = job.id.clone();
+
+    wait_until(Duration::from_secs(8), || {
+        mgr.snapshot()
+            .jobs
+            .iter()
+            .find(|j| j.job.id == job_id)
+            .map(|j| j.job.status == JobStatus::Error)
+            .unwrap_or(false)
+    })
+    .await;
+
+    let snap = mgr.snapshot();
+    let failed = snap.jobs.iter().find(|j| j.job.id == job_id).unwrap();
+    assert_eq!(failed.job.attempts, 1, "must not retry a deterministic 403 error");
+    let err = failed.job.error.as_deref().unwrap_or("");
+    assert!(!err.contains("saiu com código 1"), "must not fall back to generic exit code 1, got: {err}");
+    assert!(err.contains("403"), "must surface 403 status, got: {err}");
+
+    mgr.shutdown();
+}
+
+#[test]
+fn test_pyshim_handles_multiaccount_authuser_and_meta_refresh() {
+    let tmp = TempDir::new().unwrap();
+    let shim_dir = gdown_core::pyshim::ensure_pyshim(tmp.path()).unwrap();
+    assert!(shim_dir.join("sitecustomize.py").is_file());
+
+    let py = ["/Users/luizhenrique/.local/share/gdown-click/venv/bin/python", "python3"]
+        .iter()
+        .find(|p| Path::new(p).is_file() || *p == &"python3")
+        .copied()
+        .unwrap();
+
+    let script = r#"
+import sys, types, urllib.parse
+
+# Verify sitecustomize loaded and installed the MetaPathFinder
+import sitecustomize as sc
+
+assert sc._extract_authuser_from_url("https://drive.google.com/drive/folders/abc?authuser=5") == 5
+assert sc._extract_authuser_from_url("https://drive.google.com/drive/u/3/folders/abc") == 3
+assert sc._add_authuser_param("https://drive.google.com/uc?id=xyz", 5) == "https://drive.google.com/uc?id=xyz&authuser=5"
+assert sc._add_authuser_param("https://docs.google.com/document/d/xyz/export?format=docx", 2) == "https://docs.google.com/document/d/xyz/export?format=docx&authuser=2"
+
+# Simulate meta-refresh chain + multi-account 403 -> authuser=5 discovery
+class FakeResp:
+    def __init__(self, status_code, url, text, headers=None):
+        self.status_code = status_code
+        self.url = url
+        self.text = text
+        self.headers = headers or {"Content-Type": "text/html; charset=utf-8"}
+
+class FakeSess:
+    def __init__(self):
+        self.cookies = {"SID": "1"}
+        self.calls = []
+    def get(self, url, verify=True, timeout=None):
+        self.calls.append(url)
+        if "/u/5/embeddedfolderview" in url and "step=2" not in url:
+            return FakeResp(
+                200,
+                url,
+                '<html><head><title>Redirecting...</title><meta http-equiv="refresh" content="0; url=https://drive.google.com/u/5/embeddedfolderview?id=F1&amp;step=2"></head></html>',
+            )
+        if "/u/5/embeddedfolderview" in url and "step=2" in url:
+            return FakeResp(
+                200,
+                url,
+                '<html><head><title>17-12-26</title></head><body><a href="https://drive.google.com/file/d/1KpIcmb3FFuS660Fih2vnc7SArYB5wQkw/view">C1839.MP4</a></body></html>',
+            )
+        return FakeResp(403, url, "<html><head><title>Acesso negado</title></head></html>")
+
+# Test _follow_meta_refresh + auto-probe via fake gdown.download_folder module
+fake_df = types.ModuleType("gdown.download_folder")
+class FakeDownloadError(Exception):
+    pass
+class FakeGDriveFile:
+    TYPE_FOLDER = "application/vnd.google-apps.folder"
+fake_df.download_folder = lambda *a, **kw: None
+fake_df.DownloadError = FakeDownloadError
+fake_df._parse_google_drive_folder_id = lambda url: None
+fake_df._GoogleDriveFile = FakeGDriveFile
+
+sc._patch_download_folder_module(fake_df)
+sess = FakeSess()
+folder_name, children = fake_df._parse_embedded_folder_view(
+    sess=sess, folder_id="F1", verify=True, timeout=10
+)
+assert folder_name == "17-12-26", f"unexpected folder_name: {folder_name}"
+assert len(children) == 1 and children[0][1] == "C1839.MP4", f"unexpected children: {children}"
+assert sc._ACTIVE_AUTHUSER.get() == 5, f"expected active authuser 5, got {sc._ACTIVE_AUTHUSER.get()}"
+print("PYSHIM_OK")
+"#;
+
+    let out = std::process::Command::new(py)
+        .env("PYTHONPATH", &shim_dir)
+        .args(["-c", script])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        out.status.success() && stdout.contains("PYSHIM_OK"),
+        "pyshim test failed: stdout={stdout}, stderr={stderr}"
+    );
 }
