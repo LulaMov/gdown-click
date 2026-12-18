@@ -9,21 +9,21 @@
 # - cookies: usa o arquivo do app, mas copia os cookies frescos do navegador a cada
 #   tentativa (`--cookies-from-browser`), que é o que destrava a listagem quando
 #   a sessão salva envelhece.
-# - log: ~/.config/gdown-click/logs/manual-<destino>-<data>.log
+# - log: ~/.config/gdown-gui/logs/manual-<destino>-<data>.log
 set -uo pipefail
 URL="${1:?informe a url do drive}"
 DEST="${2:?informe a pasta de destino}"
 TRIES="${3:-40}"
-BROWSER="${GDOWN_CLICK_BROWSER:-brave}"
+BROWSER="${GDOWN_GUI_BROWSER:-brave}"
 # gdown 6.x só reconhece pasta em /drive/folders/<id>: o /u/<n>/ do link
 # multi-conta do navegador faz ele tratar a pasta como arquivo e baixar o HTML.
 URL="$(printf '%s' "$URL" | sed -E 's#(drive\.google\.com)/drive/u/[0-9]+/#\1/drive/#')"
 FOLDER_FLAG=()
 case "$URL" in *"/folders/"*) FOLDER_FLAG=(--folder);; esac
-GD="${GDOWN_CLICK_GDOWN:-$HOME/.local/share/gdown-click/venv/bin/gdown}"
+GD="${GDOWN_GUI_GDOWN:-$HOME/.local/share/gdown-gui/venv/bin/gdown}"
 [ -x "$GD" ] || GD="$(command -v gdown)"
-LOGDIR="$HOME/.config/gdown-click/logs"
-CKDIR="$HOME/.config/gdown-click/cookies"
+LOGDIR="$HOME/.config/gdown-gui/logs"
+CKDIR="$HOME/.config/gdown-gui/cookies"
 mkdir -p "$DEST" "$LOGDIR" "$CKDIR"
 SLUG="$(basename "$DEST" | tr ' /' '__')"
 LOG="$LOGDIR/manual-${SLUG}-$(date +%Y%m%d-%H%M%S).log"
@@ -36,7 +36,7 @@ if [ ! -f "$CK" ]; then
     [ -f "$cand" ] && cp "$cand" "$CK" && break
   done
 fi
-# arquivo do job velho e _shared.txt mais novo (regravado por 'gdown-click cookies'):
+# arquivo do job velho e _shared.txt mais novo (regravado por 'gdown-gui cookies'):
 # o cookie de sessão expira e a listagem volta vazia, então preferimos o mais novo.
 if [ -f "$CK" ] && [ -f "$CKDIR/_shared.txt" ] && [ "$CK" -ot "$CKDIR/_shared.txt" ]; then
   cp "$CKDIR/_shared.txt" "$CK"
@@ -47,7 +47,7 @@ if [ "${GDOWN_USE_BROWSER_COOKIES:-0}" = "1" ]; then
 fi
 if [ ! -f "$CK" ]; then
   echo "aviso: sem arquivo de cookies ($CK) — links privados podem falhar." | tee -a "$LOG"
-  echo "       rode 'gdown-click cookies' (fora do launchd) para gerar." | tee -a "$LOG"
+  echo "       rode 'gdown-gui cookies' (fora do launchd) para gerar." | tee -a "$LOG"
 fi
 
 echo "url:    $URL" | tee -a "$LOG"
@@ -70,14 +70,14 @@ for i in $(seq 1 "$TRIES"); do
   fi
   if [ "$rc" -eq 0 ]; then
     # listagem vazia quase sempre é cookie velho: se existe um arquivo mais novo
-    # (o _shared.txt, regravado por 'gdown-click cookies'), usa ele e tenta já.
+    # (o _shared.txt, regravado por 'gdown-gui cookies'), usa ele e tenta já.
     SHARED_CK="$CKDIR/_shared.txt"
     if [ -f "$SHARED_CK" ] && [ "$SHARED_CK" -nt "$CK" ]; then
       cp "$SHARED_CK" "$CK"
       echo "=== listagem vazia — copiei cookies mais novos de $SHARED_CK" | tee -a "$LOG"
       continue
     fi
-    echo "=== listagem vazia (cookies velhos ou bloqueio do Drive) — aguardando 180s; rode 'gdown-click cookies' se persistir ===" | tee -a "$LOG"
+    echo "=== listagem vazia (cookies velhos ou bloqueio do Drive) — aguardando 180s; rode 'gdown-gui cookies' se persistir ===" | tee -a "$LOG"
     sleep 180
   else
     echo "=== falhou (rc=$rc) — aguardando 30s ===" >> "$LOG"

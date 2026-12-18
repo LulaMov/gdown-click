@@ -2,7 +2,7 @@
 resolver = "2"
 members = [
     "crates/gdown-core",
-    "crates/gdown-click-host",
+    "crates/gdown-gui-host",
     "src-tauri",
 ]
 

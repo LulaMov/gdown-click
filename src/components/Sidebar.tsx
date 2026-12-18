@@ -64,9 +64,9 @@ export function Sidebar({
       >
         <span
           data-tauri-drag-region
-          className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 select-none"
+          className="text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400 select-none"
         >
-          gdown-click
+          GDown GUI
         </span>
       </div>
 

@@ -46,15 +46,15 @@ pub fn build_app_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<Wry>> {
     #[cfg(target_os = "macos")]
     let app_submenu = Submenu::with_items(
         app,
-        "gdown-click",
+        "GDown GUI",
         true,
         &[
             &PredefinedMenuItem::about(
                 app,
                 Some(if pt {
-                    "Sobre o gdown-click"
+                    "Sobre o GDown GUI"
                 } else {
-                    "About gdown-click"
+                    "About GDown GUI"
                 }),
                 Some(AboutMetadata::default()),
             )?,
@@ -190,7 +190,7 @@ fn format_status(snap: &Snapshot, lang: &str) -> (String, String, Option<String>
                     .map(|s| format!(" · {s}"))
                     .unwrap_or_default();
                 let status = format!("{short_name} — {:.0}%{speed}", j.percent);
-                let tip = format!("gdown-click: {} ({:.0}%)", j.name, j.percent);
+                let tip = format!("GDown GUI: {} ({:.0}%)", j.name, j.percent);
                 let title = Some(format!("{:.0}%", j.percent));
                 (status, tip, title)
             }
@@ -198,7 +198,7 @@ fn format_status(snap: &Snapshot, lang: &str) -> (String, String, Option<String>
                 let lbl = if pt { "Reconectando" } else { "Reconnecting" };
                 (
                     format!("{short_name} — {lbl}"),
-                    format!("gdown-click: {} ({lbl})", j.name),
+                    format!("GDown GUI: {} ({lbl})", j.name),
                     None,
                 )
             }
@@ -206,7 +206,7 @@ fn format_status(snap: &Snapshot, lang: &str) -> (String, String, Option<String>
                 let lbl = if pt { "Pausado" } else { "Paused" };
                 (
                     format!("{short_name} — {lbl}"),
-                    format!("gdown-click: {} ({lbl})", j.name),
+                    format!("GDown GUI: {} ({lbl})", j.name),
                     None,
                 )
             }
@@ -214,7 +214,7 @@ fn format_status(snap: &Snapshot, lang: &str) -> (String, String, Option<String>
                 let lbl = if pt { "Na fila" } else { "Queued" };
                 (
                     format!("{short_name} — {lbl}"),
-                    format!("gdown-click: {} ({lbl})", j.name),
+                    format!("GDown GUI: {} ({lbl})", j.name),
                     None,
                 )
             }
@@ -226,7 +226,7 @@ fn format_status(snap: &Snapshot, lang: &str) -> (String, String, Option<String>
         } else {
             "No active downloads"
         };
-        (idle.to_string(), "gdown-click".to_string(), None)
+        (idle.to_string(), "GDown GUI".to_string(), None)
     }
 }
 
@@ -241,9 +241,9 @@ fn build_tray_menu(
         app,
         TRAY_OPEN,
         if pt {
-            "Abrir gdown-click"
+            "Abrir GDown GUI"
         } else {
-            "Open gdown-click"
+            "Open GDown GUI"
         },
         true,
         None::<&str>,

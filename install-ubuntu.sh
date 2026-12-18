@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Instala/atualiza o gdown-click no Ubuntu/Debian:
+# Instala/atualiza o GDown GUI no Ubuntu/Debian:
 #   1. instala dependências de sistema (build/runtime) se necessário
-#   2. compila o .deb (com gdown-click-host + runtime Python embutidos) e instala via apt
+#   2. compila o .deb (com gdown-gui-host + runtime Python embutidos) e instala via apt
 #   3. cria config padrão (preservando config existente)
 #   4. registra o Native Messaging Host no Brave, Google Chrome e Chromium
 set -euo pipefail
@@ -14,8 +14,8 @@ fi
 export PATH="$HOME/.cargo/bin:$PATH"
 BASE="$(cd "$(dirname "$0")" && pwd)"
 
-if [ -n "${GDOWN_CLICK_EXTENSION_ID:-}" ]; then
-  EXT_ID="$GDOWN_CLICK_EXTENSION_ID"
+if [ -n "${GDOWN_GUI_EXTENSION_ID:-}" ]; then
+  EXT_ID="$GDOWN_GUI_EXTENSION_ID"
 else
   EXT_ID="$(python3 - "$BASE/extension/manifest.json" <<'PY'
 import base64, hashlib, json, sys
@@ -26,9 +26,9 @@ PY
 )"
 fi
 
-CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gdown-click"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gdown-gui"
 CONFIG="$CONFIG_DIR/config.json"
-HOST_BIN="/usr/bin/gdown-click-host"
+HOST_BIN="/usr/bin/gdown-gui-host"
 
 chmod +x "$BASE/install-ubuntu.sh" "$BASE/scripts/build-linux.sh" "$BASE/scripts/fetch-runtime.sh"
 
@@ -114,7 +114,7 @@ for dir in \
     cat > "$dir/com.lulamov.gdownhost.json" <<EOF
 {
   "name": "com.lulamov.gdownhost",
-  "description": "gdown-click: recebe link + cookies do Drive e entrega ao app",
+  "description": "GDown GUI: recebe link + cookies do Drive e entrega ao app",
   "path": "$HOST_BIN",
   "type": "stdio",
   "allowed_origins": ["chrome-extension://$EXT_ID/"]
@@ -126,8 +126,8 @@ done
 
 echo
 echo "Extensão ID : chrome-extension://$EXT_ID/"
-echo "Binário     : /usr/bin/gdown-click"
+echo "Binário     : /usr/bin/gdown-gui"
 echo "Host Rust   : $HOST_BIN"
 echo "Config      : $CONFIG"
 echo
-echo "Para abrir:  gdown-click   (ou pelo menu de aplicativos do Ubuntu)"
+echo "Para abrir:  gdown-gui   (ou pelo menu de aplicativos do Ubuntu)"

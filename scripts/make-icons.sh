@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# make-icons.sh — gera o ícone do gdown-click (extensão + app) sem dependências
+# make-icons.sh — gera o ícone do GDown GUI (extensão + app) sem dependências
 # além do ImageMagick e do iconutil do macOS.
 #
 #   ./scripts/make-icons.sh
 #
 # Gera: extension/icon{16,32,48,128,256}.png, docs/icon.png,
-#       app/static/favicon.png e docs/gdown-click.icns
+#       app/static/favicon.png e docs/gdown-gui.icns
 set -euo pipefail
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
 MAGICK="${MAGICK:-magick}"
@@ -34,16 +34,16 @@ done
 "$MAGICK" "$TMP/icon.png" -filter Lanczos -resize 512x512 "$BASE/docs/icon.png"
 "$MAGICK" "$TMP/icon.png" -filter Lanczos -resize 512x512 "$BASE/app/static/favicon.png"
 
-# 5. .icns para o app (~/Applications/gdown-click.app)
+# 5. .icns para o app (~/Applications/GDown GUI.app)
 if command -v iconutil >/dev/null; then
-  SET="$TMP/gdown-click.iconset"; mkdir -p "$SET"
+  SET="$TMP/gdown-gui.iconset"; mkdir -p "$SET"
   for s in 16 32 128 256 512; do
     "$MAGICK" "$TMP/icon.png" -filter Lanczos -resize ${s}x${s} "$SET/icon_${s}x${s}.png"
     d=$((s * 2)); [ "$d" -le 1024 ] && \
       "$MAGICK" "$TMP/icon.png" -filter Lanczos -resize ${d}x${d} "$SET/icon_${s}x${s}@2x.png"
   done
-  iconutil -c icns "$SET" -o "$BASE/docs/gdown-click.icns"
+  iconutil -c icns "$SET" -o "$BASE/docs/gdown-gui.icns"
 fi
 
 echo "ícones: $(ls "$BASE"/extension/icon*.png | tr '\n' ' ')"
-echo "app:    $BASE/docs/gdown-click.icns"
+echo "app:    $BASE/docs/gdown-gui.icns"

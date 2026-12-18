@@ -2,7 +2,7 @@
   "app": {
     "windows": [
       {
-        "title": "gdown-click",
+        "title": "GDown GUI",
         "width": 1000,
         "height": 720,
         "minWidth": 760,

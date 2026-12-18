@@ -45,15 +45,15 @@ pub fn resources_dir(app: &AppHandle) -> Option<PathBuf> {
     app.path().resource_dir().ok()
 }
 
-/// `gdown-click-host` fica ao lado do executável principal.
+/// `gdown-gui-host` fica ao lado do executável principal.
 pub fn host_binary() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let candidate = exe.parent()?.join("gdown-click-host");
+    let candidate = exe.parent()?.join("gdown-gui-host");
     candidate.is_file().then_some(candidate)
 }
 
 pub fn extension_id() -> String {
-    std::env::var("GDOWN_CLICK_EXTENSION_ID")
+    std::env::var("GDOWN_GUI_EXTENSION_ID")
         .ok()
         .map(|v| v.trim().to_string())
         .filter(|v| !v.is_empty())

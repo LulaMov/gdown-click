@@ -22,7 +22,7 @@ UID_N="$(id -u)"
 case "$ACTION" in
   start)
     URL="${2:?informe a url}"
-    LOGDIR="$HOME/.config/gdown-click/logs"; mkdir -p "$LOGDIR"
+    LOGDIR="$HOME/.config/gdown-gui/logs"; mkdir -p "$LOGDIR"
     RUNLOG="$LOGDIR/agent-${SLUG}.log"
     cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -54,7 +54,7 @@ EOF
       echo "download: $URL"
       echo "destino:  $DEST"
       echo "log:      $RUNLOG  (o log detalhado fica em logs/manual-*.log)"
-      echo "acompanhe: gdown-click watch -f"
+      echo "acompanhe: gdown-gui watch -f"
     else
       echo "falhou ao ativar; rode: launchctl bootstrap gui/$UID_N \"$PLIST\"" >&2
       exit 1

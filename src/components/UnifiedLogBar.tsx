@@ -13,8 +13,8 @@ import { formatTime } from "../lib/format";
 import { clearUnifiedLog, getUnifiedLog, writeClipboardText } from "../lib/tauri";
 import type { JobView, UnifiedLogLine } from "../types";
 
-const OPEN_STORAGE_KEY = "gdown-click-log-open";
-const HEIGHT_STORAGE_KEY = "gdown-click-log-height";
+const OPEN_STORAGE_KEY = "gdown-gui-log-open";
+const HEIGHT_STORAGE_KEY = "gdown-gui-log-height";
 
 const JOB_TAG_PALETTE = [
   "text-[#007aff] dark:text-[#5ac8fa]",

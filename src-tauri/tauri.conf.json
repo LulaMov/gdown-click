@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "gdown-click",
+  "productName": "GDown GUI",
   "version": "3.2.0",
-  "identifier": "com.lulamov.gdown-click",
+  "identifier": "com.lulamov.gdown-gui",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "gdown-click",
+        "title": "GDown GUI",
         "width": 1000,
         "height": 720,
         "minWidth": 760,

@@ -23,10 +23,10 @@ fn unframe(bytes: &[u8]) -> Value {
 }
 
 fn run_host_bin(home: &std::path::Path, msg: &Value) -> Value {
-    let bin = env!("CARGO_BIN_EXE_gdown-click-host");
+    let bin = env!("CARGO_BIN_EXE_gdown-gui-host");
     let mut child = Command::new(bin)
-        .env("GDOWN_CLICK_HOME", home)
-        .env("GDOWN_CLICK_NO_LAUNCH", "1")
+        .env("GDOWN_GUI_HOME", home)
+        .env("GDOWN_GUI_NO_LAUNCH", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -126,7 +126,7 @@ where
 fn test_happy_path_delivers_request_and_cookies() {
     let tmp = TempDir::new().unwrap();
     let (port, recorded, handle) = spawn_mock_http(|route, _body| match route {
-        "GET /api/ping" => (200, json!({"app": "gdown-click", "version": "3.0.0"})),
+        "GET /api/ping" => (200, json!({"app": "gdown-gui", "version": "3.0.0"})),
         "POST /api/request" => (200, json!({"ok": true})),
         _ => (404, json!({"error": "not found"})),
     });
@@ -201,7 +201,7 @@ fn test_port_occupied_by_other_program() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
 
-    // Accept up to 2 connections (ping + port_open check) and return non-gdown-click response
+    // Accept up to 2 connections (ping + port_open check) and return non-gdown-gui response
     let handle = thread::spawn(move || {
         for _ in 0..2 {
             if let Ok((mut stream, _)) = listener.accept() {

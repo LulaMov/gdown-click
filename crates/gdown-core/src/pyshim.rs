@@ -27,7 +27,7 @@ import sys
 import urllib.parse
 
 _ACTIVE_AUTHUSER: contextvars.ContextVar[int | None] = contextvars.ContextVar(
-    "gdown_click_authuser", default=None
+    "gdown_gui_authuser", default=None
 )
 _PATCHED_MODULES: set[str] = set()
 
@@ -466,8 +466,8 @@ pub fn ensure_pyshim(base_dir: &Path) -> io::Result<PathBuf> {
     Ok(dir)
 }
 
-/// Install `sitecustomize.py` into a `gdown-click` venv's `site-packages` (best-effort)
-/// so direct CLI invocations of `~/.local/share/gdown-click/venv/bin/gdown` also benefit.
+/// Install `sitecustomize.py` into a `gdown-gui` venv's `site-packages` (best-effort)
+/// so direct CLI invocations of `~/.local/share/gdown-gui/venv/bin/gdown` also benefit.
 pub fn install_into_venv(venv_dir: &Path) {
     let lib_dir = venv_dir.join("lib");
     let Ok(entries) = fs::read_dir(&lib_dir) else {

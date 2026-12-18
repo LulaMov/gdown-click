@@ -61,7 +61,7 @@ mod imp {
     define_class!(
         // SAFETY: NSObject has no subclassing requirements and we add no ivars / Drop.
         #[unsafe(super(NSObject))]
-        #[name = "GdownClickNotificationDelegate"]
+        #[name = "GdownGuiNotificationDelegate"]
         struct Delegate;
 
         unsafe impl NSObjectProtocol for Delegate {}
@@ -180,7 +180,7 @@ mod imp {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let id = NSString::from_str(&format!("gdown-click-{nanos}"));
+        let id = NSString::from_str(&format!("gdown-gui-{nanos}"));
         let request = UNNotificationRequest::requestWithIdentifier_content_trigger(
             &id, &content, None,
         );
@@ -218,7 +218,7 @@ mod imp {
 
     pub fn send(title: &str, body: &str) {
         let _ = Command::new("notify-send")
-            .args(["--app-name=gdown-click", title, body])
+            .args(["--app-name=GDown GUI", title, body])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

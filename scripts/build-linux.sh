@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila o gdown-click para Linux/Ubuntu (.deb por padrão) com gdown-click-host
+# Compila o GDown GUI para Linux/Ubuntu (.deb por padrão) com gdown-gui-host
 # e o runtime Python + wheels embutidos para funcionamento offline.
 #
 # Uso:
@@ -33,8 +33,8 @@ if [ ! -d "$BASE/node_modules" ] || ! ls "$BASE/node_modules/@rollup/rollup-linu
   npm install
 fi
 
-echo "→ compilando Native Messaging Host (gdown-click-host --release)"
-cargo build --release -p gdown-click-host
+echo "→ compilando Native Messaging Host (gdown-gui-host --release)"
+cargo build --release -p gdown-gui-host
 
 # runtime embutido: CPython standalone + wheels do gdown (primeiro uso offline)
 if [ ! -x "$BASE/vendor/python/bin/python3" ] || ! "$BASE/vendor/python/bin/python3" --version >/dev/null 2>&1 || ! ls "$BASE/vendor/wheels/"*.whl >/dev/null 2>&1; then
@@ -53,7 +53,7 @@ cat > "$BUNDLE_CFG" <<'JSON'
     "linux": {
       "deb": {
         "files": {
-          "/usr/bin/gdown-click-host": "../target/release/gdown-click-host"
+          "/usr/bin/gdown-gui-host": "../target/release/gdown-gui-host"
         }
       }
     }

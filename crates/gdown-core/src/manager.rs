@@ -234,7 +234,7 @@ impl JobManager {
                 return Some(ov.clone());
             }
         }
-        if let Ok(env_path) = std::env::var("GDOWN_CLICK_GDOWN") {
+        if let Ok(env_path) = std::env::var("GDOWN_GUI_GDOWN") {
             let p = PathBuf::from(env_path.trim());
             if p.is_file() {
                 return Some(p);
@@ -252,7 +252,7 @@ impl JobManager {
         }
         let mut candidates = Vec::new();
         if let Some(home) = dirs::home_dir() {
-            candidates.push(home.join(".local/share/gdown-click/venv/bin/gdown"));
+            candidates.push(home.join(".local/share/gdown-gui/venv/bin/gdown"));
         }
         candidates.push(PathBuf::from("/opt/homebrew/bin/gdown"));
         candidates.push(PathBuf::from("/usr/local/bin/gdown"));
@@ -1155,7 +1155,7 @@ impl JobManager {
             let start_pos = match OpenOptions::new().create(true).append(true).open(&log_path) {
                 Ok(mut fh) => {
                     let header = format!(
-                        "\n=== gdown-click | tentativa {attempt} ===\n{} {}\n\n",
+                        "\n=== GDown GUI | tentativa {attempt} ===\n{} {}\n\n",
                         gdown.display(),
                         args.join(" ")
                     );
@@ -1307,14 +1307,14 @@ impl JobManager {
                             job.phase = "o Drive não devolveu a lista de arquivos".to_string();
                             let motivo = job.listing_error.clone();
                             let dica = if !has_ck {
-                                " Se a pasta é privada, marque \"usar cookies salvos da minha conta\" (ou clique no botão do gdown-click no Brave) — link público não precisa de cookies."
+                                " Se a pasta é privada, marque \"usar cookies salvos da minha conta\" (ou clique no botão do GDown GUI no Brave) — link público não precisa de cookies."
                             } else if browser_ok == Some(false)
                                 || motivo
                                     .as_deref()
                                     .unwrap_or("")
                                     .contains("Failed to import cookies")
                             {
-                                " O app não consegue ler os cookies do Brave (o macOS bloqueia processos abertos pelo Finder/LaunchServices): clique no botão do gdown-click no Brave com a pasta aberta."
+                                " O app não consegue ler os cookies do Brave (o macOS bloqueia processos abertos pelo Finder/LaunchServices): clique no botão do GDown GUI no Brave com a pasta aberta."
                             } else if browser_ok == Some(true) {
                                 " Recopiei os cookies do navegador e a lista continuou vazia; aguarde alguns minutos antes de tentar de novo."
                             } else {
@@ -1426,7 +1426,7 @@ impl JobManager {
                         job.phase = "sem acesso aos cookies do navegador".to_string();
                         job.error = Some(format!(
                             "Não consegui ler os cookies do {browser_label}: o macOS bloqueou o acesso à pasta do navegador. \
-                             Em Ajustes → Permissões, conceda Acesso Total ao Disco ao gdown-click e reinicie o app \
+                             Em Ajustes → Permissões, conceda Acesso Total ao Disco ao GDown GUI e reinicie o app \
                              (ou envie o link pela extensão, que já manda cookies atualizados). Detalhe: {detail}"
                         ));
                         job.finished_at = Some(now_secs());

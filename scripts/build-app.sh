@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Compila o gdown-click.app (Tauri v2 + Rust) e embute o gdown-click-host dentro do bundle.
-#   ./scripts/build-app.sh            → compila e instala em ~/Applications/gdown-click.app
-#   APP_DIR=/caminho/gdown-click.app ./scripts/build-app.sh
+# Compila o GDown GUI.app (Tauri v2 + Rust) e embute o gdown-gui-host dentro do bundle.
+#   ./scripts/build-app.sh            → compila e instala em ~/Applications/GDown GUI.app
+#   APP_DIR="/caminho/GDown GUI.app" ./scripts/build-app.sh
 set -euo pipefail
 
 export PATH="$HOME/.cargo/bin:$PATH"
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${APP_DIR:-$HOME/Applications/gdown-click.app}"
+APP="${APP_DIR:-$HOME/Applications/GDown GUI.app}"
 VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$BASE/src-tauri/tauri.conf.json")"
 
 cd "$BASE"
@@ -16,19 +16,19 @@ if [ ! -d "$BASE/node_modules" ]; then
   npm install
 fi
 
-echo "→ compilando Native Messaging Host (gdown-click-host --release)"
-cargo build --release -p gdown-click-host
+echo "→ compilando Native Messaging Host (gdown-gui-host --release)"
+cargo build --release -p gdown-gui-host
 
 # runtime embutido: CPython standalone + wheels do gdown (primeiro uso offline)
 if [ ! -x "$BASE/vendor/python/bin/python3" ] || ! ls "$BASE/vendor/wheels/"*.whl >/dev/null 2>&1; then
   "$BASE/scripts/fetch-runtime.sh"
 fi
 
-echo "→ compilando gdown-click.app (tauri build)"
+echo "→ compilando GDown GUI.app (tauri build)"
 npm run tauri build -- --bundles app
 
-BUILT_APP="$BASE/target/release/bundle/macos/gdown-click.app"
-HOST_BIN="$BASE/target/release/gdown-click-host"
+BUILT_APP="$BASE/target/release/bundle/macos/GDown GUI.app"
+HOST_BIN="$BASE/target/release/gdown-gui-host"
 
 if [ ! -d "$BUILT_APP" ]; then
   echo "erro: bundle não encontrado em $BUILT_APP" >&2
@@ -39,8 +39,8 @@ echo "→ montando bundle final em $APP"
 mkdir -p "$(dirname "$APP")"
 rm -rf "$APP"
 cp -R "$BUILT_APP" "$APP"
-cp "$HOST_BIN" "$APP/Contents/MacOS/gdown-click-host"
-chmod +x "$APP/Contents/MacOS/gdown-click" "$APP/Contents/MacOS/gdown-click-host"
+cp "$HOST_BIN" "$APP/Contents/MacOS/gdown-gui-host"
+chmod +x "$APP/Contents/MacOS/gdown-gui" "$APP/Contents/MacOS/gdown-gui-host"
 
 # runtime embutido: o app cria o venv do gdown sozinho no primeiro uso
 mkdir -p "$APP/Contents/Resources/wheels"

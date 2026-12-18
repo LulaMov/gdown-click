@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # agent-run.sh — roda o continue-download.sh e avisa quando terminar.
 # É o que os agentes do launchd chamam (ver scripts/download-agent.sh).
-# SEM popup do macOS: o aviso vai para DENTRO da janela do gdown-click
+# SEM popup do macOS: o aviso vai para DENTRO da janela do GDown GUI
 # (POST /api/notice). Se o app estiver fechado, fica só o log.
 set -uo pipefail
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
 URL="${1:?url}"; DEST="${2:?destino}"; TRIES="${3:-500}"
-CONFIG_DIR="${GDOWN_CLICK_HOME:-$HOME/.config/gdown-click}"
+CONFIG_DIR="${GDOWN_GUI_HOME:-$HOME/.config/gdown-gui}"
 
 notify() {  # $1 mensagem, $2 (opcional) "err" p/ marcar como erro
   local port

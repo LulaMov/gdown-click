@@ -460,7 +460,11 @@ fn test_pyshim_handles_multiaccount_authuser_and_meta_refresh() {
     let shim_dir = gdown_core::pyshim::ensure_pyshim(tmp.path()).unwrap();
     assert!(shim_dir.join("sitecustomize.py").is_file());
 
-    let py = ["/Users/luizhenrique/.local/share/gdown-click/venv/bin/python", "python3"]
+    let py = [
+        "/Users/luizhenrique/.local/share/gdown-gui/venv/bin/python",
+        "/Users/luizhenrique/.local/share/gdown-click/venv/bin/python",
+        "python3",
+    ]
         .iter()
         .find(|p| Path::new(p).is_file() || *p == &"python3")
         .copied()

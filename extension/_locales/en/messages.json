@@ -1,6 +1,6 @@
 {
   "extDesc": {
-    "message": "gdown-click: sends a Drive link and session cookies to the gdown-click window (optional channel for private folders)."
+    "message": "GDown GUI: sends a Drive link and session cookies to the GDown GUI window (optional channel for private folders)."
   },
   "actionTitle": {
     "message": "Download with gdown"

@@ -49,11 +49,11 @@ pub async fn serve(port: u16, router: Router) {
     match TcpListener::bind(&addr).await {
         Ok(listener) => {
             if let Err(err) = axum::serve(listener, router).await {
-                eprintln!("[gdown-click] bridge server error on {addr}: {err}");
+                eprintln!("[gdown-gui] bridge server error on {addr}: {err}");
             }
         }
         Err(err) => {
-            eprintln!("[gdown-click] failed to bind local bridge on {addr}: {err}");
+            eprintln!("[gdown-gui] failed to bind local bridge on {addr}: {err}");
         }
     }
 }
@@ -171,7 +171,7 @@ mod tests {
             .json()
             .await
             .unwrap();
-        assert_eq!(ping_res["app"], "gdown-click");
+        assert_eq!(ping_res["app"], "gdown-gui");
         assert_eq!(ping_res["ui"], "tauri");
 
         // 2. POST /api/request

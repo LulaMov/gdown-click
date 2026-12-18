@@ -1,11 +1,11 @@
 [package]
-name = "gdown-click"
+name = "gdown-gui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "gdown_click_lib"
+name = "gdown_gui_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -30,7 +30,7 @@ fn notify_transitions(snap: &Snapshot, lang: &str, seen: &mut HashMap<String, Jo
                 JobStatus::Done => "Download finished",
                 JobStatus::Error if lang == "pt" => "Download falhou",
                 JobStatus::Error => "Download failed",
-                _ => "gdown-click",
+                _ => "GDown GUI",
             };
             let body = match current {
                 JobStatus::Done => format!("{} → {}", job.name, job.dest),
@@ -125,7 +125,7 @@ pub fn run() {
                 });
             }
 
-            // Spawn local HTTP bridge for gdown-click-host / browser extension
+            // Spawn local HTTP bridge for gdown-gui-host / browser extension
             let handle_for_bridge = app.handle().clone();
             let mgr_for_bridge = Arc::clone(&mgr);
             let on_request: bridge::RequestCallback = Arc::new(move |req, focus| {

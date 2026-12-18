@@ -1,7 +1,7 @@
 //! Primeira execução: deixa o app autossuficiente.
 //!
 //! O `.app` carrega um CPython standalone (`Contents/Resources/python`) e os wheels do gdown
-//! (`Contents/Resources/wheels`). Este módulo cria o venv em `~/.local/share/gdown-click/venv`
+//! (`Contents/Resources/wheels`). Este módulo cria o venv em `~/.local/share/gdown-gui/venv`
 //! e instala o gdown **offline**, a partir desses wheels; se o bundle não tiver o runtime (build
 //! de desenvolvimento), cai para um `python3` do sistema e para o PyPI.
 //!
@@ -56,22 +56,22 @@ pub struct SetupReport {
     pub installed_now: bool,
 }
 
-/// Onde o venv vive. Respeita `GDOWN_CLICK_VENV` e, para testes/demos, `GDOWN_CLICK_HOME`.
+/// Onde o venv vive. Respeita `GDOWN_GUI_VENV` e, para testes/demos, `GDOWN_GUI_HOME`.
 pub fn default_venv_dir() -> PathBuf {
-    if let Ok(dir) = std::env::var("GDOWN_CLICK_VENV") {
+    if let Ok(dir) = std::env::var("GDOWN_GUI_VENV") {
         let trimmed = dir.trim();
         if !trimmed.is_empty() {
             return crate::config::expand_tilde_path(trimmed);
         }
     }
-    if let Ok(home) = std::env::var("GDOWN_CLICK_HOME") {
+    if let Ok(home) = std::env::var("GDOWN_GUI_HOME") {
         let trimmed = home.trim();
         if !trimmed.is_empty() {
             return crate::config::expand_tilde_path(trimmed).join("venv");
         }
     }
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("~"));
-    home.join(".local/share/gdown-click/venv")
+    home.join(".local/share/gdown-gui/venv")
 }
 
 pub fn venv_gdown(venv_dir: &Path) -> Option<PathBuf> {
@@ -283,7 +283,7 @@ fn gdown_version(gdown: &Path) -> Option<String> {
 /// Manifesto do Native Messaging Host (mesmo formato escrito pelo `install.sh`).
 pub fn host_manifest(host_binary: &Path, extension_id: &str) -> String {
     format!(
-        "{{\n  \"name\": \"{HOST_NAME}\",\n  \"description\": \"gdown-click: recebe link + cookies do Drive e entrega ao app\",\n  \"path\": \"{}\",\n  \"type\": \"stdio\",\n  \"allowed_origins\": [\"chrome-extension://{extension_id}/\"]\n}}\n",
+        "{{\n  \"name\": \"{HOST_NAME}\",\n  \"description\": \"GDown GUI: recebe link + cookies do Drive e entrega ao app\",\n  \"path\": \"{}\",\n  \"type\": \"stdio\",\n  \"allowed_origins\": [\"chrome-extension://{extension_id}/\"]\n}}\n",
         host_binary.display()
     )
 }
@@ -478,11 +478,11 @@ mod tests {
 
     #[test]
     fn host_manifest_is_valid_json_with_path_and_origin() {
-        let raw = host_manifest(Path::new("/tmp/x/gdown-click-host"), DEFAULT_EXTENSION_ID);
+        let raw = host_manifest(Path::new("/tmp/x/gdown-gui-host"), DEFAULT_EXTENSION_ID);
         let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
         assert_eq!(value["name"], HOST_NAME);
         assert_eq!(value["type"], "stdio");
-        assert_eq!(value["path"], "/tmp/x/gdown-click-host");
+        assert_eq!(value["path"], "/tmp/x/gdown-gui-host");
         assert_eq!(
             value["allowed_origins"][0],
             format!("chrome-extension://{DEFAULT_EXTENSION_ID}/")

@@ -1,4 +1,4 @@
-// gdown-click — manda o link do Drive (e os cookies da sessão) para o host
+// GDown GUI — manda o link do Drive (e os cookies da sessão) para o host
 // nativo, que entrega tudo ao app local. O app pergunta onde salvar e baixa
 // com gdown.
 const HOST_NAME = 'com.lulamov.gdownhost';
@@ -19,7 +19,7 @@ function ensureMenu() {
   chrome.action.setTitle({ title: msg('actionTitle') });
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
-      id: 'gdown-click',
+      id: 'gdown-gui',
       title: msg('contextMenu'),
       contexts: ['link', 'page'],
       documentUrlPatterns: ['*://drive.google.com/*', '*://docs.google.com/*'],
@@ -39,11 +39,11 @@ function badge(text, color) {
 }
 
 // Sem popup (nem do navegador, nem do macOS): o retorno é o badge no ícone e o
-// tooltip. O aviso "de verdade" aparece na janela do gdown-click.
+// tooltip. O aviso "de verdade" aparece na janela do GDown GUI.
 function tip(message, isErr) {
   badge(isErr ? '!' : '…', isErr ? '#ea4335' : '#1a73e8');
   try {
-    chrome.action.setTitle({ title: 'gdown-click — ' + message });
+    chrome.action.setTitle({ title: 'GDown GUI — ' + message });
     setTimeout(() => chrome.action.setTitle({ title: msg('actionTitle') }), 8000);
   } catch (e) { /* sem tooltip */ }
 }
@@ -112,7 +112,7 @@ async function run(tab, info) {
     return;
   }
   if (res && res.ok) {
-    // o aviso aparece na janela do gdown-click (que vem para a frente sozinha)
+    // o aviso aparece na janela do GDown GUI (que vem para a frente sozinha)
     badge('✓', '#34a853');
   } else {
     tip(msg('failed', [((res && res.error) || msg('noHostResponse'))]), true);

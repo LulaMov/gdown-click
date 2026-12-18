@@ -263,7 +263,7 @@ const en: Messages = {
     useCookiesFrom: "Cookies from",
     browserOther: "Saved (_shared.txt)",
     privateHint:
-      "Tip: for private folders, clicking the gdown-click extension in your browser sends fresh session cookies automatically.",
+      "Tip: for private folders, clicking the GDown GUI extension in your browser sends fresh session cookies automatically.",
     cancel: "Cancel",
     submit: "Download",
   },
@@ -319,7 +319,7 @@ const en: Messages = {
     notificationsOn: "Notify when a download finishes or fails",
     notificationsHint: "Uses macOS notifications; manage the permission in the Permissions tab.",
     gdownPath: "Custom gdown executable path",
-    gdownAutoPlaceholder: "Auto-detect (~/.local/share/gdown-click/venv/bin/gdown)",
+    gdownAutoPlaceholder: "Auto-detect (~/.local/share/gdown-gui/venv/bin/gdown)",
     gdownDetected: (path, ver) => `Detected: ${path} (v${ver})`,
     port: "Local extension bridge port",
     portHint: "Requires restarting the app to bind a new port.",
@@ -345,9 +345,9 @@ const en: Messages = {
     revealApp: "Show app in Finder",
     refresh: "Check again",
     hint:
-      "Drag gdown-click.app into the Full Disk Access list, then reopen the app. If macOS shows the “access data from other apps” dialog, choose Allow.",
+      "Drag GDown GUI.app into the Full Disk Access list, then reopen the app. If macOS shows the “access data from other apps” dialog, choose Allow.",
     extensionHint:
-      "No permission at all? Click the gdown-click button in Brave/Chrome — the extension sends fresh session cookies, so private folders download without Full Disk Access.",
+      "No permission at all? Click the GDown GUI button in Brave/Chrome — the extension sends fresh session cookies, so private folders download without Full Disk Access.",
     cookiesTitle: "Cookies database",
     notificationsTitle: "Notifications",
     notificationsGranted: "Allowed",
@@ -366,7 +366,7 @@ const en: Messages = {
       profile ? `Cookies database readable (${profile})` : "Cookies database readable",
   },
   onboarding: {
-    title: "Welcome to gdown-click",
+    title: "Welcome to GDown GUI",
     subtitle:
       "Two permissions make downloads with your Google account work. You can change them later in Settings → Permissions.",
     notificationsBody: "Get a banner when a download finishes or fails.",
@@ -549,7 +549,7 @@ const pt: Messages = {
     notificationsOn: "Notificar quando um download termina ou falha",
     notificationsHint: "Usa as notificações do macOS; a permissão fica na aba Permissões.",
     gdownPath: "Caminho customizado do gdown",
-    gdownAutoPlaceholder: "Auto-detectar (~/.local/share/gdown-click/venv/bin/gdown)",
+    gdownAutoPlaceholder: "Auto-detectar (~/.local/share/gdown-gui/venv/bin/gdown)",
     gdownDetected: (path, ver) => `Detectado: ${path} (v${ver})`,
     port: "Porta local da ponte da extensão",
     portHint: "Requer reiniciar o app para aplicar uma nova porta.",
@@ -575,9 +575,9 @@ const pt: Messages = {
     revealApp: "Mostrar app no Finder",
     refresh: "Verificar de novo",
     hint:
-      "Arraste o gdown-click.app para a lista de Acesso Total ao Disco e reabra o app. Se o macOS mostrar o diálogo “acessar dados de outros apps”, escolha Permitir.",
+      "Arraste o GDown GUI.app para a lista de Acesso Total ao Disco e reabra o app. Se o macOS mostrar o diálogo “acessar dados de outros apps”, escolha Permitir.",
     extensionHint:
-      "Prefere não dar permissão? Clique no botão do gdown-click no Brave/Chrome — a extensão envia os cookies da sessão e a pasta privada baixa sem Acesso Total ao Disco.",
+      "Prefere não dar permissão? Clique no botão do GDown GUI no Brave/Chrome — a extensão envia os cookies da sessão e a pasta privada baixa sem Acesso Total ao Disco.",
     cookiesTitle: "Banco de cookies",
     notificationsTitle: "Notificações",
     notificationsGranted: "Permitidas",
@@ -596,7 +596,7 @@ const pt: Messages = {
       profile ? `Banco de cookies legível (${profile})` : "Banco de cookies legível",
   },
   onboarding: {
-    title: "Bem-vindo ao gdown-click",
+    title: "Bem-vindo ao GDown GUI",
     subtitle:
       "Duas permissões fazem os downloads com a sua conta Google funcionarem. Dá para mudar depois em Ajustes → Permissões.",
     notificationsBody: "Receber um banner quando um download termina ou falha.",

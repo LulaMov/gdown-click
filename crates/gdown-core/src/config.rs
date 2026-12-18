@@ -27,14 +27,14 @@ impl AppPaths {
         if let Some(dir) = override_dir {
             return Self::from_dir(dir);
         }
-        if let Ok(env_dir) = std::env::var("GDOWN_CLICK_HOME") {
+        if let Ok(env_dir) = std::env::var("GDOWN_GUI_HOME") {
             let trimmed = env_dir.trim();
             if !trimmed.is_empty() {
                 return Self::from_dir(expand_tilde_path(trimmed));
             }
         }
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
-        Self::from_dir(home.join(".config").join("gdown-click"))
+        Self::from_dir(home.join(".config").join("gdown-gui"))
     }
 
     pub fn ensure_dirs(&self) -> Result<(), CoreError> {

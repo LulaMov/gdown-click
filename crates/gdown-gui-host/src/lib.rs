@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 pub const HOST_NAME: &str = "com.lulamov.gdownhost";
 pub const DEFAULT_PORT: u16 = 8765;
-pub const BUNDLE_ID: &str = "com.lulamov.gdown-click";
+pub const BUNDLE_ID: &str = "com.lulamov.gdown-gui";
 const MAX_MSG_BYTES: usize = 16 * 1024 * 1024;
 
 pub fn read_message<R: Read>(reader: &mut R) -> Option<Value> {
@@ -37,12 +37,12 @@ pub fn write_message<W: Write>(writer: &mut W, obj: &Value) -> io::Result<()> {
 }
 
 fn config_path() -> PathBuf {
-    let base = match std::env::var("GDOWN_CLICK_HOME") {
+    let base = match std::env::var("GDOWN_GUI_HOME") {
         Ok(val) if !val.trim().is_empty() => PathBuf::from(val.trim()),
         _ => dirs::home_dir()
             .unwrap_or_else(|| PathBuf::from("."))
             .join(".config")
-            .join("gdown-click"),
+            .join("gdown-gui"),
     };
     base.join("config.json")
 }
@@ -82,7 +82,7 @@ pub fn ping(port: u16) -> bool {
     let Ok(data) = resp.json::<Value>() else {
         return false;
     };
-    data.get("app").and_then(|v| v.as_str()) == Some("gdown-click")
+    data.get("app").and_then(|v| v.as_str()) == Some("gdown-gui")
 }
 
 pub fn port_open(port: u16) -> bool {
@@ -91,7 +91,7 @@ pub fn port_open(port: u16) -> bool {
 }
 
 pub fn launch_app() -> bool {
-    if std::env::var("GDOWN_CLICK_NO_LAUNCH").ok().as_deref() == Some("1") {
+    if std::env::var("GDOWN_GUI_NO_LAUNCH").ok().as_deref() == Some("1") {
         return false;
     }
 
@@ -99,9 +99,9 @@ pub fn launch_app() -> bool {
     {
         let mut candidates = Vec::new();
         if let Some(home) = dirs::home_dir() {
-            candidates.push(home.join("Applications").join("gdown-click.app"));
+            candidates.push(home.join("Applications").join("GDown GUI.app"));
         }
-        candidates.push(PathBuf::from("/Applications/gdown-click.app"));
+        candidates.push(PathBuf::from("/Applications/GDown GUI.app"));
 
         for bundle in candidates {
             if bundle.is_dir() {
@@ -134,7 +134,7 @@ pub fn launch_app() -> bool {
     {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                let app = dir.join("gdown-click.exe");
+                let app = dir.join("gdown-gui.exe");
                 if app.is_file() {
                     return Command::new(app)
                         .stdin(Stdio::null())
@@ -152,7 +152,7 @@ pub fn launch_app() -> bool {
     {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                let app = dir.join("gdown-click");
+                let app = dir.join("gdown-gui");
                 if app.is_file() {
                     return Command::new(app)
                         .stdin(Stdio::null())
@@ -163,7 +163,7 @@ pub fn launch_app() -> bool {
                 }
             }
         }
-        Command::new("gdown-click")
+        Command::new("gdown-gui")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -285,8 +285,8 @@ pub fn handle_message(msg: Option<Value>) -> Value {
                 "ok": false,
                 "error": t(
                     pt,
-                    "could not find gdown-click.app — run ./install.sh",
-                    "não achei o gdown-click.app — rode ./install.sh",
+                    "could not find GDown GUI.app — run ./install.sh",
+                    "não achei o GDown GUI.app — rode ./install.sh",
                 ),
             });
         }
@@ -295,8 +295,8 @@ pub fn handle_message(msg: Option<Value>) -> Value {
                 "ok": false,
                 "error": t(
                     pt,
-                    "could not start the gdown-click app",
-                    "não consegui iniciar o app gdown-click",
+                    "could not start the GDown GUI app",
+                    "não consegui iniciar o app GDown GUI",
                 ),
             });
         }

@@ -13,7 +13,7 @@ pub fn write_cookie_file(
     let path = cookie_dir.join(format!("{job_id}.txt"));
     let mut lines = vec![
         "# Netscape HTTP Cookie File".to_string(),
-        "# gerado por gdown-click".to_string(),
+        "# gerado por GDown GUI".to_string(),
         String::new(),
     ];
     let mut seen: HashSet<(String, String, String)> = HashSet::new();

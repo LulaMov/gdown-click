@@ -3,7 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getState, readClipboardText, setLanguage } from "../lib/tauri";
 import type { Lang, Snapshot } from "../types";
 
-const LANG_KEY = "gdown-click-lang";
+const LANG_KEY = "gdown-gui-lang";
 
 function initialLang(): Lang {
   try {

@@ -331,12 +331,12 @@ pub fn send_test_notification(state: State<'_, AppState>) -> Result<(), String> 
     let lang = state.lang.lock().unwrap().clone();
     let (title, body) = if lang == "pt" {
         (
-            "gdown-click",
+            "GDown GUI",
             "Notificações funcionando — você será avisado quando um download terminar ou falhar.",
         )
     } else {
         (
-            "gdown-click",
+            "GDown GUI",
             "Notifications are working — you will be told when a download finishes or fails.",
         )
     };

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Instala/atualiza o gdown-click v3 (Tauri v2 + Rust):
+# Instala/atualiza o GDown GUI v3 (Tauri v2 + Rust):
 #   1. checa o venv do gdown (o .app provisiona sozinho no primeiro uso — runtime embutido)
 #   2. config padrão (preservando config existente) + remove LaunchAgent legado
-#   3. compila e instala ~/Applications/gdown-click.app (com gdown-click-host + runtime embutidos)
+#   3. compila e instala /Applications/GDown GUI.app (com gdown-gui-host + runtime embutidos)
 #   4. registra o Native Messaging Host em Rust no Brave e Google Chrome
 set -euo pipefail
 
 export PATH="$HOME/.cargo/bin:$PATH"
 BASE="$(cd "$(dirname "$0")" && pwd)"
 
-if [ -n "${GDOWN_CLICK_EXTENSION_ID:-}" ]; then
-  EXT_ID="$GDOWN_CLICK_EXTENSION_ID"
+if [ -n "${GDOWN_GUI_EXTENSION_ID:-}" ]; then
+  EXT_ID="$GDOWN_GUI_EXTENSION_ID"
 else
   EXT_ID="$(python3 - "$BASE/extension/manifest.json" <<'PY'
 import base64, hashlib, json, sys
@@ -23,11 +23,11 @@ fi
 
 NMH_DIR="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts"
 CHROME_NMH="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts"
-CONFIG_DIR="$HOME/.config/gdown-click"
+CONFIG_DIR="$HOME/.config/gdown-gui"
 CONFIG="$CONFIG_DIR/config.json"
-VENV="$HOME/.local/share/gdown-click/venv"
-APP="${APP_DIR:-/Applications/gdown-click.app}"
-HOST_BIN="$APP/Contents/MacOS/gdown-click-host"
+VENV="$HOME/.local/share/gdown-gui/venv"
+APP="${APP_DIR:-/Applications/GDown GUI.app}"
+HOST_BIN="$APP/Contents/MacOS/gdown-gui-host"
 
 chmod +x "$BASE/install.sh" "$BASE/scripts/build-app.sh" "$BASE/scripts/build-dmg.sh" "$BASE/scripts/build-extension.sh"
 
@@ -82,7 +82,7 @@ for dir in "$NMH_DIR" "$CHROME_NMH"; do
   cat > "$dir/com.lulamov.gdownhost.json" <<EOF
 {
   "name": "com.lulamov.gdownhost",
-  "description": "gdown-click: recebe link + cookies do Drive e entrega ao app",
+  "description": "GDown GUI: recebe link + cookies do Drive e entrega ao app",
   "path": "$HOST_BIN",
   "type": "stdio",
   "allowed_origins": ["chrome-extension://$EXT_ID/"]

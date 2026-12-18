@@ -1,5 +1,5 @@
 [package]
-name = "gdown-click-host"
+name = "gdown-gui-host"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

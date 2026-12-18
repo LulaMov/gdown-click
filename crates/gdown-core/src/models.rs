@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use thiserror::Error;
 
-pub const APP_NAME: &str = "gdown-click";
+pub const APP_NAME: &str = "gdown-gui";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DEFAULT_PORT: u16 = 8765;
 
@@ -12,7 +12,7 @@ pub enum CoreError {
     InvalidUrl(String),
     #[error("invalid cookies browser: {0}")]
     InvalidBrowser(String),
-    #[error("saved cookies not found; run `gdown-click cookies` or use browser extension")]
+    #[error("saved cookies not found; run `gdown-gui cookies` or use browser extension")]
     MissingSharedCookies,
     #[error("job not found: {0}")]
     JobNotFound(String),
